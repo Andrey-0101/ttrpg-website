@@ -6,49 +6,51 @@ confirmed current account email. Account Settings saves the signed-in user's
 choice and language. A previously issued unsubscribe link cannot undo a later
 explicit resubscription. Only the confirmation button changes state.
 
-## Owner commands
+## Owner workflow
 
-Run from a trusted operator shell with Node 24, installed project dependencies,
-`NEXT_PUBLIC_SUPABASE_URL` and the server-only `SUPABASE_SECRET_KEY` for the
-intended project. Enable Gmail API on an internal Workspace project. Create a
-Desktop OAuth client and run `node scripts/gmail-oauth.mjs PATH_TO_CLIENT_JSON`
-outside any shared terminal with the downloaded file outside the repository.
-Sign in as the mailbox with the verified news alias. Only gmail.send is requested.
-Keep the refresh credential in the operator's private ~/.ttrpg-news directory.
-No Google credential belongs in the frontend or deployment.
+Open **Actions → TTRPG News → Run workflow** on `main`. Only the repository
+owner may dispatch. Use a fresh UUID per post and retain it for edits and retries.
+Inputs on this public repository must contain only public-ready copy and IDs.
+Keep addresses, personal drafts, keys and tokens out of workflow inputs and logs.
 
-Prepare a local JSON file with a stable UUID `id` and four plain text strings
-`title_ru`, `body_ru`, `title_en`, `body_en`. Use the same ID for every edit.
+- `check` refreshes Gmail send-only authorization and reads the previous launch
+  totals. It sends nothing and performs no enrollment.
+- `draft` saves the post ID and content without sending. Using an already
+  published ID edits its public copy immediately.
+- `publish` requires the ID, complete content and confirmation. First publication
+  snapshots the text for each subscriber. Reusing the ID edits the site and drains
+  any unfinished queue without creating another mailing.
+- `resume` requires the ID and confirmation. It continues delivery without editing.
+- `report` takes the ID and returns aggregate queue counts.
 
-- `node scripts/news.mjs draft post.json` saves the text. Editing a published
-  post updates its public text immediately.
-- `node scripts/news.mjs publish post.json` publishes and sends the first
-  published snapshot to eligible subscribers. Each delivery uses a separate
-  request. A retry with the same ID continues its queue.
-- `node scripts/news.mjs resume POST_UUID` continues after interruption.
-  Each run processes up to ten minutes of work. Check the aggregate report.
-  Explicit rate limits retry automatically. A timeout, server error or abandoned
-  send lease goes to review. Check Sent by Message-ID before resolving it.
-  A stable Message-ID assists reconciliation and provides no deduplication guarantee.
-  A request already submitted to the provider cannot be recalled.
+Paste the following structure into **content**, with newlines escaped as \n in JSON.
 
-## One-time rollout
+```json
+{"title_ru":"Заголовок","body_ru":"Полный текст","title_en":"Title","body_en":"Full text"}
+```
 
-The fixed Production cutoff is 2026-12-20 04:32:06.763 UTC. Never reset it
-when switching mail providers. Preserve every explicit opt-in and opt-out.
+Wait for the running operation to finish before scheduling another one. GitHub
+can replace an older pending run in the same concurrency group. Each run processes
+up to ten minutes of work. Check the final aggregate counts. Explicit rate limits
+retry automatically. A timeout, server error or abandoned send lease goes to
+review. Check Sent by Message-ID before resolving it. A stable Message-ID alone
+does not guarantee deduplication.
 
-1. Verify public pages, sign-in and settings on Production. Opt in a confirmed
-   test account. Set `NEWS_TEST_USER_ID` to its UUID and `NEWS_CONTROL_ID` to
-   a fresh UUID for this test. Run `node scripts/news.mjs control CONTROL_UUID`
-   with that same control ID. Check one acceptance and receipt, both links,
-   signed-out confirmation and the authenticated settings return.
-2. Run `node scripts/news.mjs count` and report the eligible count before launch.
-   The default for older accounts without a stored language is Russian.
-3. Only after all checks succeed, run
-   `node scripts/news.mjs launch COUNT --verified-production-mail-and-links`.
-   The transaction stops if the count changed. Only newly enrolled accounts
-   get the launch message. Use `node scripts/news.mjs resume launch` after
-   interruption. Repeating launch cannot enroll another cohort.
+## Deployment and recovery
 
-The database migration, deployment, registration and site visits never run
-the launch operation. Campaign roles have no publishing or mailing privileges.
+The standard Linux runner uses the protected `news` environment, restricted to
+the main branch. The Gmail Desktop OAuth credentials are separate environment
+secrets named `NEWS_CLIENT_ID`, `NEWS_CLIENT_SECRET` and `NEWS_REFRESH_TOKEN`.
+For reauthorization run `node scripts/gmail-oauth.mjs PATH_TO_CLIENT_JSON`
+on a trusted machine with the Workspace sender. Transfer the three fields from
+the resulting private file to the environment secrets via standard input.
+Routine runs require no local files. Local operator commands remain available
+for recovery.
+
+The site verifies short-lived GitHub OIDC tokens for the exact owner, repository,
+workflow, environment, event, branch and audience. Its server-only Supabase key
+stays on the site. If the owner, repository, workflow path or domain changes,
+review the identity checks before the next dispatch.
+
+The one-time rollout completed for the fixed cutoff 2026-12-20 04:32:06.763 UTC.
+Cloud dispatch allows only aggregate reads for that historical batch.

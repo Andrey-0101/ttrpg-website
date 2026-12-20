@@ -1,11 +1,69 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { runInNewContext } from "node:vm";
+import { ModuleKind, ScriptTarget, transpileModule } from "typescript";
+import { runNews } from "../scripts/news-actions.mjs";
 import { PGlite } from "@electric-sql/pglite";
 import { deliver, drain, message } from "../scripts/news.mjs";
 
 const read = (path) => readFileSync(path, "utf8");
 const id = (n) => "a1000000-0000-4000-8000-" + String(n).padStart(12, "0");
+
+test("manual Actions runner defaults to read-only and never launches enrollment", async () => {
+  const calls = [];
+  const rpc = async (name, args) => {
+    calls.push([name, args]);
+    if (name === "news_report") return { pending: 0 };
+    return null;
+  };
+  const auth = async () => "synthetic";
+  await runNews({ operation: "check" }, rpc, auth);
+  assert.deepEqual(calls, [["news_report", { batch: "launch" }]]);
+  const post = { title_ru: "Тема", title_en: "Subject", body_ru: "Новость", body_en: "News" };
+  const input = { post_id: id(11), content: JSON.stringify(post) };
+  for (const operation of ["launch", "publish", "resume"]) {
+    await assert.rejects(runNews({ ...input, operation }, rpc, auth));
+  }
+  await assert.rejects(runNews({ operation: "resume", post_id: "launch", confirm: "true" }, rpc, auth));
+  await runNews({ ...input, operation: "draft" }, rpc, auth);
+  assert.deepEqual(calls[1], ["news_publish", { post_id: input.post_id, content: post, publish: false }]);
+  await runNews({ ...input, operation: "publish", confirm: "true" }, rpc, auth);
+  await runNews({ ...input, operation: "resume", confirm: "true" }, rpc, auth);
+  assert.deepEqual(calls.slice(2).map(([name]) => name),
+    ["news_publish", "news_claim", "news_report", "news_claim", "news_report"]);
+  assert.equal(calls[2][1].publish, true);
+});
+
+test("news operations require the owner workflow on main and reject arbitrary RPCs", async () => {
+  const claims = { repository_id: "1283629258", repository_owner_id: "206177337", actor_id: "206177337",
+    environment: "news", event_name: "workflow_dispatch", ref: "refs/heads/main",
+    workflow_ref: "Andrey-0101/ttrpg-website/.github/workflows/news.yml@refs/heads/main" };
+  let payload = claims;
+  const api = {};
+  let requests = 0;
+  const code = transpileModule(read("app/api/news/operations/route.ts"), {
+    compilerOptions: { module: ModuleKind.CommonJS, target: ScriptTarget.ES2022 },
+  }).outputText;
+  runInNewContext(code, { exports: api, Response, URL, require(name) {
+    if (name === "jose") return { createRemoteJWKSet: () => ({}), jwtVerify: async () => ({ payload }) };
+    return { createAdminClient: () => ({ rpc: async () => { requests++; return { data: {} }; } }) };
+  } });
+  const post = (name, batch = "launch") => api.POST(new Request("https://example.invalid", {
+    method: "POST", headers: { authorization: "Bearer synthetic" }, body: JSON.stringify({ name, args: { batch } }),
+  }));
+  for (const key of Object.keys(claims)) {
+    payload = { ...claims, [key]: "other" };
+    assert.equal((await post("news_report")).status, 403);
+  }
+  payload = claims;
+  for (const name of ["news_launch", "news_preference", "news_claim", "news_control"]) {
+    assert.equal((await post(name)).status, 400);
+  }
+  assert.equal(requests, 0);
+  assert.equal((await post("news_report")).status, 200);
+  assert.equal(requests, 1);
+});
 
 test("News is first, localized and registration defaults off", () => {
   assert.match(read("components/site-header.tsx"), /<nav[^>]*>\s*<Link href="\/news"/);
