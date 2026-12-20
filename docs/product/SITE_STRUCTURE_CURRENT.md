@@ -6,7 +6,7 @@
 |---|---|
 | Project | TTRPG Hub |
 | Document type | Current information architecture |
-| Status | Phase 4 CLOSED / DEPLOYED / ACCEPTED; pre-Phase-5 audio/diagnostics deployed with multi-user acceptance pending |
+| Status | Phase 4 CLOSED / DEPLOYED / ACCEPTED; pre-Phase-5 audio/diagnostics deployed and accepted |
 | Application release baseline | `main` at `b5f20bfc2b8c025644375ae41e687d692d899c83` (PR #74; documentation-only commits may follow) |
 | Completed work | Milestones 1–3, Phase 4A–4G and membership/character-access maintenance |
 | Next work | Planning/review of Phase 5A; Phase 5A and 5B PLANNED / NOT STARTED |
@@ -21,7 +21,8 @@ CoC characters, linked Game Room Characters and owner-private Personal Campaign 
 
 Primary navigation for guests and authenticated users includes:
 
-- Home;
+- Home via the site title;
+- News (first main navigation link);
 - Games;
 - Dashboard;
 - Campaigns;
@@ -68,6 +69,10 @@ The Dashboard is an accepted implemented personal overview route. It currently l
 │   ├── register
 │   │   ├── layout.tsx
 │   │   └── page.tsx
+│   ├── news
+│   │   ├── page.tsx
+│   │   └── unsubscribe
+│   │       └── page.tsx
 │   ├── profile
 │   │   ├── page.tsx
 │   │   └── edit
@@ -129,6 +134,11 @@ This main page-route tree omits layout/parallel-header files. `loading.tsx` and 
 
 Current localized landing page.
 
+### News
+
+The public [news feed](NEWS.md) lives at `/[locale]/news`. The email link opens
+`/[locale]/news/unsubscribe` for confirmation without signing in.
+
 ### Games
 
 ```text
@@ -160,7 +170,8 @@ The Production hub links to the implemented VtM V5, CoC 7e, system-neutral Custo
 /auth/confirm
 ```
 
-The login flow supports return to a pending campaign invitation.
+Registration offers an unchecked news subscription box. Login supports return
+to a pending campaign invitation or to Account Settings from a news email.
 
 ### Profile and Account
 
@@ -170,7 +181,8 @@ The login flow supports return to a pending campaign invitation.
 /[locale]/account
 ```
 
-Profile view and edit exist. Public-readiness security/privacy/data controls are not yet implemented.
+Users can view and edit their profiles and manage their own news subscription
+in Account Settings. Public-readiness security/privacy/data controls are not yet implemented.
 
 ## Dashboard
 
@@ -342,7 +354,7 @@ This campaign-scoped route implements the Phase 4C1 image-only Campaign Gallery.
 /[locale]/campaigns/[id]/game-room
 ```
 
-This authenticated participant-only route is the dedicated campaign virtual tabletop. Opening or refreshing it does not automatically join LiveKit or start a Game Session, and its root tool order is `Journal | Gallery | Dice | Characters | Notes`. Journal is the default/root Display view with no back arrow. GM-only in-room Gallery opens directly in Handouts, retains its internal back arrow, and can be browsed without video; the Gallery browsing control is disabled for Players. Players browse authorized images on the separate Campaign Gallery page described above, without needing LiveKit. In-room GM presentation, Share / Stop Share, synchronized Expand / Collapse, and late join/rejoin presentation still use LiveKit and reach only LiveKit-connected participants under the existing rules. Campaign Dice and embedded linked Characters are implemented for VtM V5 and CoC 7e; Notes opens the current owner's private journal. CoC opens directly in Percentile with its internal `← | Percentile | Other Dice` submenu; VtM opens directly without a Dice submenu. Completed campaigns cannot start a video connection or retain an active Game Session.
+This authenticated participant-only route is the dedicated campaign virtual tabletop. Opening or refreshing it does not automatically join LiveKit or start a Game Session, and its root tool order is `Journal | Gallery | Dice | Characters | Notes`. Journal is the default/root Display view with no back arrow. The in-room Gallery for both roles opens directly in Handouts, retains its internal back arrow, and can be browsed without video. Players can browse the same authorized images as on the standalone page, without folders or GM controls. In-room GM presentation, Share / Stop Share, synchronized Expand / Collapse, and late join/rejoin presentation still use LiveKit and reach only LiveKit-connected participants under the existing rules. Campaign Dice and embedded linked Characters are implemented for VtM V5 and CoC 7e; Notes opens the current owner's private journal. CoC opens directly in Percentile with its internal `← | Percentile | Other Dice` submenu; VtM opens directly without a Dice submenu. Completed campaigns cannot start a video connection or retain an active Game Session.
 
 Only the GM can Start and End the one active Game Session. Journal persistence is exact-session scoped, and Game Session state plus Journal events propagate through Supabase Realtime independently of LiveKit. Without an active session, Campaign Dice results remain local to the roller and are neither broadcast nor persisted.
 
@@ -354,7 +366,7 @@ The accepted participant model is one GM plus up to six Players. The responsive 
 
 ### Developer diagnostics
 
-The protected global Developer role exposes an English-only wrench/panel in the header. Start additionally requires the current active campaign's GM. Collection observes technical LiveKit statistics without recording media and is independent of Game Session. PR #73/#74 are merged/deployed. One real GM-only recording and inspected ZIP export succeeded; multi-user acceptance is pending and deferred to a gaming session. See [diagnostics](../architecture/DEVELOPER_DIAGNOSTICS.md).
+The protected global Developer role exposes an English-only wrench/panel in the header. Start additionally requires the current active campaign's GM. Collection observes technical LiveKit statistics without recording media and is independent of Game Session. PR #73/#74 are merged/deployed. One real GM-only recording and inspected ZIP export succeeded. See [diagnostics](../architecture/DEVELOPER_DIAGNOSTICS.md).
 
 The diagnostic panel can be moved by its header or minimised to a compact restore/status control, with keyboard-accessible minimise/restore and position reset. These local presentation changes do not stop collection/export or change X's Stop/export behaviour. During active diagnostics, GM and Players receive the existing English informational notice in reserved Game Room header layout space, with responsive wrapping rather than a bottom-left overlay; Players receive no diagnostic controls.
 
@@ -396,6 +408,6 @@ Not implemented:
 
 The Production site is a bilingual VtM/CoC character and campaign manager with public personal VtM, Custom, Fair Turn Order, and CoC dice tools, saved Custom presets, roller-scoped private personal history, contextual Back destinations, live CoC Target bands, a twelve-system catalogue, a generic CoC campaign shell, and an accepted campaign LiveKit Game Room.
 
-It has a working campaign authorization boundary, a Production-accepted campaign video workspace, an image-only Campaign Gallery, Game Room Image Presentation, independent Game Sessions, a session-scoped Realtime Journal, and system-aware Campaign Dice. Phase 4E, 4F1/4F2 and 4G are closed, deployed and accepted. GM Computer Audio Sharing and Developer Diagnostics are deployed; their deferred real-session multi-user acceptance does not block Phase 5A planning. Phase 5A and 5B remain PLANNED / NOT STARTED.
+It has a working campaign authorization boundary, a Production-accepted campaign video workspace, an image-only Campaign Gallery, Game Room Image Presentation, independent Game Sessions, a session-scoped Realtime Journal, and system-aware Campaign Dice. Phase 4E, 4F1/4F2 and 4G are closed, deployed and accepted. GM Computer Audio Sharing and Developer Diagnostics are deployed and accepted. Phase 5A and 5B remain PLANNED / NOT STARTED.
 
 Standalone Video Rooms and broad Handouts/NPC/Sessions/Chronicle modules are uncommitted backlog possibilities, not current limitations that imply scheduled delivery.

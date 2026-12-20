@@ -9,13 +9,16 @@ This document separates the current implemented route map from approved forward 
 ```mermaid
 flowchart TD
     ROOT["/"] --> LOCALE["/[locale]"]
+    LOCALE --> NEWS["Public news"]
+    EMAIL["News email"] --> UNSUBSCRIBE["Confirm unsubscribe without login"]
+    EMAIL --> PROFILE
     LOCALE --> GAMES["Games catalogue"]
     LOCALE --> DICE["Dice Rollers"]
     LOCALE --> AUTH["Login / Register"]
     LOCALE --> DASHBOARD["Dashboard"]
     LOCALE --> CHARACTERS["Characters"]
     LOCALE --> CAMPAIGNS["Campaigns"]
-    LOCALE --> PROFILE["Profile / Account"]
+    LOCALE --> PROFILE["Profile / Account Settings / News subscription"]
     DICE --> VTM_DICE["VtM V5 Roller"]
     DICE --> CUSTOM_DICE["Custom Dice Pool"]
     DICE --> GO_FIRST_DICE["Fair Turn Order Dice"]
@@ -44,7 +47,7 @@ Phase 4E delivered the standalone, system-neutral Fair Turn Order Dice route und
 
 Campaign Gallery contains four fixed image-only sections: Handouts, NPC, Maps & Plans, and Other. NPC and Maps & Plans are image categories, not structured systems. Phase 4C2 added presentation, not a general document Handouts feature. Notes do not imply Sessions, Chronicle, NPC records, clues, structured maps, or wiki modules.
 
-GM Computer Audio Sharing and Developer Diagnostics are deployed; manual multi-user acceptance is postponed to a gaming session. The successful single-GM diagnostics ZIP is not distributed acceptance. These add-ons do not block Phase 5A planning.
+The Product Owner has accepted both deployed add-ons, GM Computer Audio Sharing and Developer Diagnostics. These add-ons do not block Phase 5A planning.
 
 ## Later approved areas
 

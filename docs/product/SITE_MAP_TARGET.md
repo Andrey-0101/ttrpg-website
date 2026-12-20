@@ -68,7 +68,7 @@ The approved Game Room target combines only:
 - owner-private Personal Campaign Notes;
 - technical Campaign/Game Room UX refinement.
 
-Personal Campaign Notes is implemented in Campaign Overview and Game Room, with no shared Notes. Phase 4 is CLOSED / DEPLOYED / ACCEPTED. Audio Sharing and Developer Diagnostics are deployed add-ons, not speculative feature routes; their multi-user acceptance is deferred. Phase 5A/5B are PLANNED / NOT STARTED.
+Personal Campaign Notes is implemented in Campaign Overview and Game Room, with no shared Notes. Phase 4 is CLOSED / DEPLOYED / ACCEPTED. Audio Sharing and Developer Diagnostics are deployed and accepted add-ons. Phase 5A/5B are PLANNED / NOT STARTED.
 
 ## Excluded target routes
 

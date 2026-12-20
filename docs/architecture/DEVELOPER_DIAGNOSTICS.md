@@ -2,11 +2,11 @@
 
 ## Status and release boundary
 
-**Status: DEPLOYED / MANUAL MULTI-USER ACCEPTANCE PENDING.** [PR #73](https://github.com/Andrey-0101/ttrpg-website/pull/73) merged and completed the approved Production rollout. [PR #74](https://github.com/Andrey-0101/ttrpg-website/pull/74) merged and deployed the null-run dispatch fix.
+**Status: COMPLETE / DEPLOYED / ACCEPTED.** [PR #73](https://github.com/Andrey-0101/ttrpg-website/pull/73) merged and completed the approved Production rollout. [PR #74](https://github.com/Andrey-0101/ttrpg-website/pull/74) merged and deployed the null-run dispatch fix.
 
 Application release baseline: `b5f20bfc2b8c025644375ae41e687d692d899c83`; release deployment `dpl_2SU3Zx16EXc6ss9SCNWSuL1kBk6c` was verified READY on `https://ttrpg.fans` before this documentation-only synchronization. Later documentation commits may trigger another deployment without changing application behavior. Production migrations, private bucket, pg_net, Vault/Vercel server-only credentials, five-minute cleanup and the verified Product Owner Developer grant are complete. Further configuration or role changes still require explicit authorization.
 
-Phase 4 remains CLOSED / DEPLOYED / ACCEPTED. GM Computer Audio Sharing remains IMPLEMENTED / DEPLOYED / MANUAL PRODUCTION ACCEPTANCE PENDING. Phase 5A and 5B remain PLANNED / NOT STARTED. Deferred real-session audio/diagnostics acceptance does not block Phase 5A planning.
+Phase 4 remains CLOSED / DEPLOYED / ACCEPTED. GM Computer Audio Sharing remains COMPLETE / DEPLOYED / ACCEPTED. Phase 5A and 5B remain PLANNED / NOT STARTED. The Product Owner has accepted both add-ons.
 
 The only canonical diagnostic artifact TTL is **12 hours after server-side run completion**. Earlier proposals are superseded, not an alternative configuration.
 
@@ -117,7 +117,7 @@ Vault avoids embedding credentials in job SQL, but pg_net must temporarily queue
 2. Verify `pg_cron`, available `pg_net`, Vault, trusted database LOGIN roles and non-exposure of `net`. Set the dedicated Vercel server-side credential through protected configuration without printing it. Do not store a value in files/Git/logs.
 3. Apply the reviewed forward migrations only after rollout approval; verify RLS/grants/indexes/private bucket/publication/cron definitions and regenerated types. Cron remains inert until Vault URL/credential are provisioned.
 4. Deploy the exact approved application SHA to Production, confirm READY and exact domain SHA. Then securely provision matching Vault credential and `https://ttrpg.fans/api/internal/diagnostics/cleanup` target. Check response status and registered cleanup convergence, not queued authorization headers. Grant Developer manually to an explicitly verified real user only with approval.
-5. Human multi-user acceptance is deferred to a real gaming session. No new test task is scheduled here and no endurance test is required at this stage. Never create destructive Production fixtures/fake users. Cleanup cannot touch character portraits, Gallery, Notes or unrelated Storage.
+5. The Product Owner has accepted Developer Diagnostics. No new test task is scheduled here and no endurance test is required at this stage. Never create destructive Production fixtures/fake users. Cleanup cannot touch character portraits, Gallery, Notes or unrelated Storage.
 
 The infrastructure rollout steps above were completed for PR #73. They remain operational guardrails, not pending rollout tasks. Subsequent changes require their own approval; no Edge Function, external scheduler or Vercel Cron was introduced.
 
@@ -159,7 +159,7 @@ Forty diagnostic regressions cover the real client/Worker 100-second export and 
 
 After PR #74, the Product Owner successfully opened the panel and completed one real diagnostic recording. Its ZIP was generated and inspected in ChatGPT: GM-side collection, structured diagnostic records and Stop/export succeeded, with no reported collection errors in the inspected recording. Only one GM participated. The GM camera was enabled, but no subscriber was present; the observed lack of active outgoing video traffic is consistent with LiveKit suspending transmission with no subscribers and is not, by itself, evidence of a defect. This observation is not multi-user media-quality or distributed-collection acceptance.
 
-Distributed/multi-user acceptance remains pending. Further diagnostics and GM computer-audio testing are explicitly postponed until a real gaming session; no new test task or test plan is created here.
+The Product Owner has accepted Developer Diagnostics and GM Computer Audio Sharing. Both items are closed. The recording above documents the earlier single-GM run.
 
 Historical implementation acceptance checklist (retained reference, not a newly scheduled task):
 

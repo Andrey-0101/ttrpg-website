@@ -11,6 +11,7 @@ Production supports **Vampire: The Masquerade Fifth Edition (VtM V5)** and **Cal
 Implemented:
 
 - English and Russian locale-prefixed routes;
+- public [project news and optional email subscriptions](docs/product/NEWS.md) in both languages;
 - Supabase authentication and user profiles;
 - personal Dashboard;
 - complete VtM V5 character sheet with `schemaVersion: 3`;
@@ -35,8 +36,8 @@ Implemented:
 - embedded owner-editable / exact-GM-read-only linked characters and owner-private Personal Campaign Notes with search and session metadata;
 - an image-only Campaign Gallery at `/{locale}/campaigns/{campaignId}/gallery`, with fixed Handouts, NPC, Maps & Plans, and Other sections, private signed delivery, and GM-controlled Player visibility;
 - GM-controlled Game Room presentation of Campaign Gallery images, with Share / Stop Share, synchronized Expand / Collapse, and responsive participant layouts;
-- GM Computer Audio Sharing (deployed; real multi-user capture/isolation/echo acceptance deferred to an actual gaming session);
-- protected global Developer role and technical connection-statistics diagnostics, private bounded artifacts, ZIP export, and autonomous cleanup (deployed; multi-user acceptance pending);
+- GM Computer Audio Sharing (deployed and accepted);
+- protected global Developer role and technical connection-statistics diagnostics, private bounded artifacts, ZIP export, and autonomous cleanup (deployed and accepted);
 - loading, empty, retry, unavailable, and mutation states;
 - Vercel production deployment at `https://ttrpg.fans`.
 
@@ -157,7 +158,7 @@ b5f20bfc2b8c025644375ae41e687d692d899c83
 
 The verified application-release deployment is `dpl_2SU3Zx16EXc6ss9SCNWSuL1kBk6c` (READY on `https://ttrpg.fans`). This is the pre-documentation-sync release record, not a claim that later documentation commits cannot trigger automatic deployments. [PR #73](https://github.com/Andrey-0101/ttrpg-website/pull/73) delivered Developer Diagnostics; [PR #74](https://github.com/Andrey-0101/ttrpg-website/pull/74) fixed JSONB null/SQL NULL dispatch handling without exposing `owner_session_hash`. Both are merged and deployed.
 
-Phase 4 is CLOSED / DEPLOYED / ACCEPTED, including Personal Campaign Notes and character-access maintenance. Game Room opens independently of LiveKit and Game Session with `Journal | Gallery | Dice | Characters | Notes`; Journal is the root Display. Developer Diagnostics is DEPLOYED / MANUAL MULTI-USER ACCEPTANCE PENDING. The verified Product Owner has the protected role and successfully opened the panel, recorded one GM-only run, and exported a ZIP inspected in ChatGPT; structured data and Stop/export succeeded with no reported collection errors. This is not distributed acceptance. GM Computer Audio Sharing remains IMPLEMENTED / DEPLOYED / MANUAL PRODUCTION ACCEPTANCE PENDING. Further real-group diagnostics/audio acceptance is deferred until a gaming session and does not block Phase 5A planning. Historical video tests collected no quantitative network telemetry; new diagnostics does not retroactively provide it.
+Phase 4 is CLOSED / DEPLOYED / ACCEPTED, including Personal Campaign Notes and character-access maintenance. Game Room opens independently of LiveKit and Game Session with `Journal | Gallery | Dice | Characters | Notes`; Journal is the root Display. Developer Diagnostics is COMPLETE / DEPLOYED / ACCEPTED. The verified Product Owner has the protected role and successfully opened the panel, recorded one GM-only run, and exported a ZIP inspected in ChatGPT; structured data and Stop/export succeeded with no reported collection errors. GM Computer Audio Sharing remains COMPLETE / DEPLOYED / ACCEPTED. The Product Owner has accepted both add-ons. Historical video tests collected no quantitative network telemetry; new diagnostics does not retroactively provide it.
 
 If the repository advances, inspect the newer code, migrations, generated types, and deployment before treating this snapshot as current.
 

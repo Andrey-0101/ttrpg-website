@@ -36,6 +36,7 @@ Items in this document are not commitments and are not automatically part of the
 | IDEA-006 | Standalone Video Rooms | Video / Separate product | Deferred | Unassigned; removed from active roadmap |
 | IDEA-007 | Campaign Wallpaper | Campaigns / Game Room / Presentation | Inbox | Unassigned; explicitly outside Phase 4C2 |
 | IDEA-008 | Global Personal Notes | Notes / Personal tools | Deferred | Unassigned; future review required |
+| IDEA-009 | News and mailings | Site administration | Deferred | Unassigned |
 
 ---
 
@@ -493,6 +494,52 @@ Review future standalone schema and lifecycle, cross-campaign navigation, owner 
 #### Decision
 
 Deferred. No Global Notes route, standalone Notes schema, or cross-campaign browser is implemented or authorized in Phase 4G.
+
+---
+
+## Site administration
+
+### IDEA-009 — News and mailings
+
+- **Status:** Deferred
+- **Area:** Site administration / News and mailings
+- **Added:** 2026-12-20
+- **Suggested milestone:** Unassigned
+- **Priority:** Unassigned
+- **Source:** Product Owner request
+- **Related documents:**
+  - [Админка сайта](ROADMAP.md#админка-сайта)
+  - [Current owner workflow](NEWS.md#owner-workflow)
+
+#### Problem
+
+The owner currently prepares JSON and runs GitHub Actions. Reviewing a formatted
+email in both languages requires a separate step outside the site.
+
+#### Idea
+
+Consider an owner-only page with a RU/EN editor, drafts, a preview and a way to
+send a test copy to the owner. Offer three explicit actions for review:
+
+- **Только опубликовать** — publish on the site only.
+- **Опубликовать и разослать** — publish and email subscribers.
+- **Только разослать** — email subscribers without a public post.
+
+Later proposals include email template settings, delivery history and statistics.
+
+#### Why it may be useful
+
+The owner could check both versions and the intended audience before sending.
+
+#### Risks or questions
+
+Decide during design how the page would authorize and trigger cloud delivery,
+preserve unsubscribe checks and prevent duplicate sends. GitHub Actions remains
+the current operational option.
+
+#### Decision
+
+Deferred / Not started. The proposed module awaits separate scope approval.
 
 ---
 

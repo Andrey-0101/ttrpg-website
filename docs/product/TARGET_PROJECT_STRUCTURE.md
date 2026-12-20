@@ -51,11 +51,11 @@ Owner-private plain-text persistence lives in `campaign_note_entries`; Overview 
 
 ### Deployed pre-Phase-5 add-ons
 
-GM Computer Audio Sharing extends the existing campaign media boundary. Developer Diagnostics uses `lib/developer/`, `lib/diagnostics/`, the root coordinator/panel and protected API handlers, private registered Storage and pg_cron/pg_net/Vault cleanup; no separate dashboard or service was added. PR #73/#74 are deployed. Real-group acceptance is deferred; a single-GM diagnostics ZIP succeeded. See [diagnostics](../architecture/DEVELOPER_DIAGNOSTICS.md).
+GM Computer Audio Sharing extends the existing campaign media boundary. Developer Diagnostics uses `lib/developer/`, `lib/diagnostics/`, the root coordinator/panel and protected API handlers, private registered Storage and pg_cron/pg_net/Vault cleanup; no separate dashboard or service was added. PR #73/#74 are deployed. The Product Owner has accepted both add-ons. See [diagnostics](../architecture/DEVELOPER_DIAGNOSTICS.md).
 
 ### Phases 5A, 5B, and 6
 
-Phase 5A and 5B are PLANNED / NOT STARTED; deferred real-session add-on acceptance does not block planning. Phase 5A may refine demonstrated Campaign and Game Room layout, navigation, responsive, accessibility, or duplication problems without adding product modules. Phase 5B may consolidate proven shared UI primitives across the remaining site. Phase 6 may add approved visual assets, tokens, and theme layers after its decisions are recorded.
+Phase 5A and 5B are PLANNED / NOT STARTED. Phase 5A may refine demonstrated Campaign and Game Room layout, navigation, responsive, accessibility, or duplication problems without adding product modules. Phase 5B may consolidate proven shared UI primitives across the remaining site. Phase 6 may add approved visual assets, tokens, and theme layers after its decisions are recorded.
 
 ### Phase 7 — Delta Green
 

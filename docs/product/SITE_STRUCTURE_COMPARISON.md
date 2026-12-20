@@ -16,7 +16,7 @@ The current Production application is a bilingual private TTRPG hub with impleme
 | VtM characters | Sheets and linked Game Room integration accepted | Retain |
 | CoC characters | Sheets and linked Game Room integration accepted | Retain |
 | Campaign notes | Owner-private plain-text Notes, search/session metadata, Overview + Game Room access | Retain; IDEA-008 Global Notes deferred |
-| Computer Audio / Diagnostics | Deployed; multi-user acceptance postponed to real play; one GM-only diagnostics ZIP succeeded | Not a blocker for Phase 5A planning |
+| Computer Audio / Diagnostics | Deployed and accepted by the Product Owner | Not a blocker for Phase 5A planning |
 | Site UI | Functional current baseline | Phase 5A campaign/Game Room refinement, then Phase 5B site-wide technical consistency; no new features |
 | Visual identity | Not finalized | Phase 6, decisions intentionally deferred |
 | Delta Green | Catalogue entry only | Phase 7 system parity |
