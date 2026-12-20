@@ -23,17 +23,19 @@ export default function CampaignHandoutGallery<
 >({
   campaignId,
   items,
+  suspended = false,
   renderCardCaption,
   renderCardFooter,
 }: {
   campaignId: string;
   items: TItem[];
+  suspended?: boolean;
   renderCardCaption?: (item: TItem) => ReactNode;
   renderCardFooter?: (item: TItem) => ReactNode;
 }) {
   const translations = useTranslations("CampaignHandouts");
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
-  const selectedItem = items.find((item) => item.key === selectedItemId) ?? null;
+  const selectedItem = suspended ? null : items.find((item) => item.key === selectedItemId) ?? null;
   const openedItemKey = selectedItem?.key ?? null;
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const lightboxRef = useRef<HTMLDivElement>(null);

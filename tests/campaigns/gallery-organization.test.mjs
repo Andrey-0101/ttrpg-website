@@ -30,7 +30,7 @@ function harness(overrides = {}, locale = 'en', confirm = () => false) {
     const exports = {}; modules.set(absolute,exports);
     runInNewContext(transpileModule(readFileSync(absolute,'utf8'), { compilerOptions: { module:ModuleKind.CommonJS, jsx:JsxEmit.ReactJSX } }).outputText, {
       exports, console, crypto, Response, URL, URLSearchParams, Buffer, AbortSignal,
-      document: { body:{style:{}} }, window:{confirm,addEventListener(){},removeEventListener(){}},
+      document: { body:{style:{}} }, window:{confirm,addEventListener(){},removeEventListener(){},setInterval(){},clearInterval(){}},
       require(name) {
         if (name in overrides) return overrides[name];
         if (name==='react') return react;
@@ -202,6 +202,50 @@ test('Player Gallery renders the existing caption without any management menu',(
   const tree=h.render(Gallery,{campaignId:'campaign',items:[{key:'shared',category:'handout',displayName:'Shared image'}]});
   assert.ok(h.text(tree).includes('Shared image'));
   assert.equal(h.nodes(tree).filter(node=>node.props.role==='menuitem').length,0);
+});
+
+for (const locale of ['ru','en']) test('Player room Gallery remains private across presentations: '+locale, async () => {
+  const messages = JSON.parse(readFileSync('messages/'+locale+'.json','utf8'));
+  const labels = messages.CampaignGameRoom.tools;
+  const reads = [];
+  let rows = [{id:'mine',display_name:'My map',category:'handout'}, {id:'other',display_name:'Portrait',category:'npc'}];
+  const client = {
+    from(table) { reads.push(table); return this; },
+    select(columns) { reads.push(columns); return this; },
+    eq(field,id) { reads.push(field,id); return this; },
+    order() { return {data:rows}; },
+  };
+  const h = harness({'@/utils/supabase/client':{createClient:()=>client}},locale);
+  const Workspace = h.load('components/campaigns/campaign-game-room-workspace.tsx').default;
+  const props = { campaignId:'campaign', campaignGameSystem:'vtm-v5', isGameMaster:false,
+    gameSession:{session:null,journal:[]}, galleryItems:[], connected:false, presentationExpanded:false };
+  const render = () => h.render(Workspace,props);
+  const gallery = h.find(render(),'button',labels.gallery);
+  assert.ok(!gallery.props.disabled);
+  gallery.props.onClick();
+  render(); await h.runEffects();
+  assert.deepEqual(reads,['campaign_images','id, display_name, category','campaign_id','campaign']);
+  const panel = () => h.nodes(render()).find(n=>n.props['data-player-gallery']);
+  assert.equal(h.nodes(panel()).filter(n=>n.type==='button').length,1);
+  assert.equal(h.find(panel(),'img').props.src,'/api/campaigns/campaign/gallery/mine?variant=thumbnail');
+  h.find(panel(),'button').props.onClick({currentTarget:{focus(){}}});
+  Object.assign(props,{connected:true,sharedPresentationUrl:'/presented',sharedPresentationRevision:1});
+  const sources = () => h.nodes(render()).filter(n=>n.type==='img').map(n=>n.props.src);
+  assert.ok(sources().includes('/api/campaigns/campaign/gallery/mine'));
+  assert.ok(!sources().includes('/presented'));
+  props.presentationExpanded = true;
+  assert.ok(sources().includes('/presented'));
+  assert.ok(!sources().includes('/api/campaigns/campaign/gallery/mine'));
+  props.presentationExpanded = false;
+  assert.ok(sources().includes('/api/campaigns/campaign/gallery/mine'));
+  h.find(panel(),'button',messages.CampaignHandouts.close).props.onClick();
+  h.find(render(),'button','NPC').props.onClick();
+  assert.ok(h.text(panel()).includes('Portrait'));
+  h.find(render(),'button',labels.back).props.onClick();
+  rows = [];
+  h.find(render(),'button',labels.gallery).props.onClick();
+  render(); await h.runEffects();
+  assert.equal(h.text(panel()),messages.CampaignGameRoom.gallery.emptyCategory);
 });
 
 test('Game Room reopens a folder with a usable image request after failure', () => {
