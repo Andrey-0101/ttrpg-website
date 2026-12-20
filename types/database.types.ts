@@ -1071,6 +1071,17 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      news_feed: { Args: Record<never, never>; Returns: {
+        title_ru: string; title_en: string; body_ru: string; body_en: string; published_at: string;
+      }[] };
+      news_preference: { Args: { account: string; choice?: boolean; lang?: string }; Returns: boolean };
+      news_unsubscribe: { Args: { secret: string }; Returns: undefined };
+      news_publish: { Args: { post_id: string; content: Json; publish: boolean }; Returns: undefined };
+      news_launch_count: { Args: Record<never, never>; Returns: number };
+      news_launch: { Args: { expected: number }; Returns: undefined };
+      news_claim: { Args: { batch: string }; Returns: Json };
+      news_finish: { Args: { job_id: string; claim_id: string; outcome: string }; Returns: undefined };
+      news_report: { Args: { batch: string }; Returns: Json };
       get_campaign_roster_players: {
         Args: { target_campaign_id: string };
         Returns: { participant_id: string; display_label: string | null; joined_at: string }[];

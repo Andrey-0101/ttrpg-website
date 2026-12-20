@@ -1,3 +1,5 @@
+import { createAdminClient } from "@/utils/supabase/admin";
+import NewsPreference from "@/components/account/news-preference";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { createClient } from "@/utils/supabase/server";
@@ -40,11 +42,12 @@ export default async function AccountPage({
 
   if (error || !data?.claims) {
     return redirect({
-      href: "/login",
+      href: "/login?next=/account",
       locale,
     });
   }
 
+  const preference = await createAdminClient().rpc("news_preference", { account: data.claims.sub });
   const email =
     typeof data.claims.email === "string"
       ? data.claims.email
@@ -67,9 +70,7 @@ export default async function AccountPage({
           </span>
         </p>
 
-        <p className="mt-4 text-gray-600">
-          {translations("moreSettingsLater")}
-        </p>
+        <NewsPreference initial={preference.error ? null : preference.data} />
       </section>
     </main>
   );

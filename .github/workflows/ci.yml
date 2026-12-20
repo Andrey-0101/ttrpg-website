@@ -65,6 +65,9 @@ jobs:
       - name: Test campaigns
         run: npm run test:campaigns
 
+      - name: Test news and email subscriptions
+        run: node --test tests/news.test.mjs
+
       - name: Test Gallery organization
         run: npm run test:gallery
 

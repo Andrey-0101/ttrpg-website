@@ -23,6 +23,8 @@ function getSafeNextPath(): string | null {
 
   if (
     !nextPath ||
+    nextPath !== nextPath.trim() ||
+    /[\r\n\t]/u.test(nextPath) ||
     !nextPath.startsWith("/") ||
     nextPath.startsWith("//") ||
     nextPath.includes("\\")
