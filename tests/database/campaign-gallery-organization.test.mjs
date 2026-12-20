@@ -122,11 +122,12 @@ test('Gallery organization migration and real PostgreSQL RLS on isolated synthet
     assert.equal((await folder(emoji)).name,emoji);
   });
   await t.test('Players and outsiders cannot read organization or mutate it; existing image access is unchanged', async () => {
-    for (const [user,visible] of [[id(2),2],[id(3),1],[id(4),0]]) {
+    for (const [user,visible] of [[id(2),[id(21),id(22)]],[id(3),[id(21)]],[id(4),[]]]) {
       await actor(user);
       assert.equal((await db.query('select * from public.campaign_gallery_folders')).rows.length,0);
       assert.equal((await db.query('select * from public.campaign_gallery_locations')).rows.length,0);
-      assert.equal((await db.query('select * from public.campaign_images')).rows.length,visible);
+      const images = await db.query('select id, display_name, category from public.campaign_images where campaign_id=$1 order by id',[id(10)]);
+      assert.deepEqual(images.rows.map(row=>row.id),visible);
       await assert.rejects(folder('Unauthorized'),{code:'42501'});
       await assert.rejects(db.query('select public.rename_campaign_gallery_image($1,$2)',[id(21),'Unauthorized']),{code:'42501'});
       await assert.rejects(move(a.id),{code:'42501'});

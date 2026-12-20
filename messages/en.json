@@ -595,7 +595,7 @@
       "unavailable": "Unavailable"
     },
     "overview": {
-      "description": "Open the campaign's dedicated virtual tabletop for video, participant media, and the {roleGenitive} local Gallery workspace.",
+      "description": "Open the campaign's virtual tabletop for video, camera and microphone controls, and Gallery images available to you.",
       "open": "Open Game Room",
       "completedHelp": "Completed campaigns keep their history, but the Game Room cannot be opened for an active video session."
     },

@@ -25,6 +25,7 @@ import { useCampaignGalleryOrganization } from "@/lib/campaign-handouts/use-orga
 import { galleryImageIsInFolder } from "@/lib/campaign-handouts/organization";
 import { CampaignGalleryFolders, CampaignGalleryImageActions } from "./campaign-gallery-organization";
 import { CampaignGalleryImage, CampaignPresentedImage } from "./campaign-gallery-image";
+import GameRoomPlayerGallery from "./game-room-player-gallery";
 
 const CATEGORY_TRANSLATION_KEYS: Record<CampaignGalleryCategory, string> = {
   handout: "categories.handout",
@@ -326,6 +327,13 @@ export default function CampaignGameRoomWorkspace({
               />
             </div>
           ) : <GameRoomCharactersList campaignId={campaignId} onOpen={setOpenedCharacter} />
+        ) : !isGameMaster && activeTool === "gallery" && activeCategory ? (
+          <GameRoomPlayerGallery
+            key={campaignId}
+            campaignId={campaignId}
+            category={activeCategory}
+            suspended={presentationExpanded}
+          />
         ) : isGameMaster && selectedImage ? (
           <div className="flex min-h-0 w-full flex-col" data-game-room-local-image>
             <div className="shrink-0 px-2 py-1">
@@ -593,7 +601,6 @@ export default function CampaignGameRoomWorkspace({
             </button>
             <button
               type="button"
-              disabled={!isGameMaster}
               onClick={openGallery}
               aria-pressed={false}
               className={gameToolButtonClass(false)}

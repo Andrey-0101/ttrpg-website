@@ -368,7 +368,8 @@ test("Game Room workspace preserves the role-specific tool shell", () => {
     workspace,
     /activeTool === "journal"[\s\S]*?"grid-cols-5"[\s\S]*?"grid-cols-\[2rem_repeat\(5,minmax\(0,1fr\)\)\]"/u,
   );
-  assert.match(workspace, /disabled=\{!isGameMaster\}/u);
+  assert.doesNotMatch(workspace, /disabled=\{!isGameMaster\}/u);
+  assert.match(workspace, /<GameRoomPlayerGallery/u);
   assert.match(workspace, /translations\("tools\.journal"\)/u);
   assert.match(workspace, /translations\("tools\.gallery"\)/u);
   assert.match(workspace, /translations\("tools\.dice"\)/u);
