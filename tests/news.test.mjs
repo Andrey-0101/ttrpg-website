@@ -31,6 +31,7 @@ test("private publication, registration, consent, retry and one-time launch", as
       raw_user_meta_data jsonb, created_at timestamptz default now());
   `);
   await db.exec(read("supabase/migrations/20261220042135_project_news.sql"));
+  await db.exec(read("supabase/migrations/20261220045546_gmail_delivery_safety.sql"));
   async function call(name, ...values) {
     const args = values.map((_, i) => "$" + (i + 1)).join(",");
     return (await db.query("select public.news_" + name + "(" + args + ") as result", values)).rows[0]?.result;
@@ -66,14 +67,17 @@ test("private publication, registration, consent, retry and one-time launch", as
   await call("publish", id(12), { ...content, body_en: "edited" }, true);
   assert.equal((await call("report", id(12))).total, 1);
   const keys = [];
-  const send = (job) => deliver(job, { from: "test", key: "synthetic" }, async (_, init) => {
-    const email = JSON.parse(init.body);
-    assert.equal(email.to.length, 1);
-    assert.equal(email.subject, "Title");
-    assert.ok(email.text.includes(content.body_en));
-    assert.ok(email.html.includes("&lt;last&gt;"));
-    keys.push(init.headers["Idempotency-Key"]);
-    return keys.length === 1 ? new Response(null, { status: 503 }) : Response.json({ id: "ok" });
+  const send = (job) => deliver(job, "synthetic", async (url, init) => {
+    assert.equal(url, "https://gmail.googleapis.com/gmail/v1/users/me/messages/send");
+    const email = Buffer.from(JSON.parse(init.body).raw, "base64url").toString();
+    assert.match(email, /^From: TTRPG Hub <news@ttrpg.fans>\r\nTo: 4@example.invalid\r\n/);
+    assert.ok(email.includes(Buffer.from("Title").toString("base64")));
+    const parts = email.split("Content-Transfer-Encoding: base64\r\n\r\n").slice(1)
+      .map(part => Buffer.from(part.split("\r\n--")[0], "base64").toString());
+    assert.ok(parts[0].includes(content.body_en));
+    assert.ok(parts[1].includes("&lt;last&gt;"));
+    keys.push(email.match(/Message-ID: (.+)/)[1]);
+    return keys.length === 1 ? new Response(null, { status: 429 }) : Response.json({ id: "ok" });
   });
   const rpc = (name, args) => call(name.slice(5), ...Object.values(args));
   const sleep = () => db.exec("update project_news.deliveries set available_at=now()");
@@ -103,4 +107,12 @@ test("private publication, registration, consent, retry and one-time launch", as
   await call("publish", id(13), content, true);
   await call("preference", id(1), false, "en");
   assert.equal((await call("report", id(13))).skipped, 1);
+  const lost = await call("claim", id(13));
+  assert.equal(await deliver(lost, "test", async () => { throw new Error("timeout"); }), "review");
+  await sleep();
+  const next = await call("claim", id(13));
+  assert.notEqual(next?.id, lost.id);
+  assert.equal((await call("report", id(13))).review, 1);
+  assert.equal(message({ locale: "ru", token: id(1) }).text.split("\n")[0],
+    "Вы автоматически подписаны на новости сайта ttrpg.fans");
 });

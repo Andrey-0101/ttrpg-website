@@ -10,10 +10,12 @@ explicit resubscription. Only the confirmation button changes state.
 
 Run from a trusted operator shell with Node 24, installed project dependencies,
 `NEXT_PUBLIC_SUPABASE_URL` and the server-only `SUPABASE_SECRET_KEY` for the
-intended project. Use a verified Resend sender in `NEWS_FROM` and a sending key
-in `RESEND_API_KEY` for delivery. Keep credentials outside Git and client
-bundles. Disable link tracking to preserve the private fragment. Check that the
-provider permits the intended recipient list before use.
+intended project. Enable Gmail API on an internal Workspace project. Create a
+Desktop OAuth client and run `node scripts/gmail-oauth.mjs PATH_TO_CLIENT_JSON`
+outside any shared terminal with the downloaded file outside the repository.
+Sign in as the mailbox with the verified news alias. Only gmail.send is requested.
+Keep the refresh credential in the operator's private ~/.ttrpg-news directory.
+No Google credential belongs in the frontend or deployment.
 
 Prepare a local JSON file with a stable UUID `id` and four plain text strings
 `title_ru`, `body_ru`, `title_en`, `body_en`. Use the same ID for every edit.
@@ -25,17 +27,15 @@ Prepare a local JSON file with a stable UUID `id` and four plain text strings
   request. A retry with the same ID continues its queue.
 - `node scripts/news.mjs resume POST_UUID` continues after interruption.
   Each run processes up to ten minutes of work. Check the aggregate report.
-  Uncertain jobs older than 23 hours require manual reconciliation against
-  provider records before any further attempts. Keep the sender stable.
+  Explicit rate limits retry automatically. A timeout, server error or abandoned
+  send lease goes to review. Check Sent by Message-ID before resolving it.
+  A stable Message-ID assists reconciliation and provides no deduplication guarantee.
   A request already submitted to the provider cannot be recalled.
 
 ## One-time rollout
 
-After verifying the first deployment serving the new form, record its Production
-activation timestamp once in the SQL editor as database owner using
-`insert into project_news.launch(cutoff) values ('<UTC timestamp>'::timestamptz) on conflict do nothing`.
-This only records the boundary. The new form records both checkbox choices,
-so either choice also excludes a new registration from enrollment.
+The fixed Production cutoff is 2026-12-20 04:32:06.763 UTC. Never reset it
+when switching mail providers. Preserve every explicit opt-in and opt-out.
 
 1. Verify public pages, sign-in and settings on Production. Opt in a confirmed
    test account. Set `NEWS_TEST_USER_ID` to its UUID and `NEWS_CONTROL_ID` to
