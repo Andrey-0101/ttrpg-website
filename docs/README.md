@@ -24,9 +24,9 @@ Completed:
 Current status:
 
 - Phase 4 — CLOSED / DEPLOYED / ACCEPTED;
-- GM Computer Audio Sharing — IMPLEMENTED / DEPLOYED / MANUAL PRODUCTION ACCEPTANCE PENDING;
-- Developer Diagnostics — DEPLOYED / MANUAL MULTI-USER ACCEPTANCE PENDING; one real GM-only recording and ZIP export succeeded;
-- Phase 5A Campaign & Game Room UX/UI Refinement and Phase 5B Site-wide UI Technical Refinement — PLANNED / NOT STARTED. Deferred real-session audio/diagnostics acceptance does not block Phase 5A planning.
+- GM Computer Audio Sharing — COMPLETE / DEPLOYED / ACCEPTED;
+- Developer Diagnostics — COMPLETE / DEPLOYED / ACCEPTED; one real GM-only recording and ZIP export succeeded;
+- Phase 5A Campaign & Game Room UX/UI Refinement and Phase 5B Site-wide UI Technical Refinement — PLANNED / NOT STARTED. The Product Owner has accepted both add-ons.
 
 The canonical production domain is `https://ttrpg.fans`; `https://www.ttrpg.fans` permanently redirects to it. Vercel URLs remain technical deployment addresses. The Vercel domain routes, redirect, and TLS, plus the hosted Supabase Auth Site URL and production/local redirect allowlist, were completed manually outside the repository and manually verified. Arbitrary Vercel Preview authentication is not currently enabled.
 
@@ -57,6 +57,7 @@ All Phase 4 deliverables are deployed and accepted. Merged [PR #73](https://gith
 | Document | Purpose |
 |---|---|
 | [`product/ROADMAP.md`](product/ROADMAP.md) | Milestones, current status, scope boundaries, and exit criteria |
+| [`product/NEWS.md`](product/NEWS.md) | Public news, email subscriptions, owner workflow and launch results |
 | [`product/IDEAS_BACKLOG.md`](product/IDEAS_BACKLOG.md) | Unapproved product ideas captured for review and possible roadmap acceptance |
 | [`product/CAMPAIGNS.md`](product/CAMPAIGNS.md) | Implemented campaign, Game Room, character-access and Personal Notes contracts |
 | [`product/DICE_ROLLS.md`](product/DICE_ROLLS.md) | Implemented personal and Campaign Dice contracts and their separate trust boundaries |

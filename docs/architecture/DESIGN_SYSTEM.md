@@ -146,13 +146,13 @@ The current root tool order is `Journal | Gallery | Dice | Characters | Notes`. 
 
 Contextual controls replace the root row where applicable:
 
-- GM-only in-room Gallery opens directly in Handouts, with Back and the four fixed image-category controls;
-- a selected Gallery image uses Back, Share / Stop Share, and Expand / Collapse; sharing requires the GM's LiveKit connection;
+- The in-room Gallery for both roles opens directly in Handouts, with Back and the four fixed image-category controls;
+- the GM’s selected Gallery image uses Back, Share / Stop Share, and Expand / Collapse; sharing requires the GM's LiveKit connection;
 - CoC Dice opens in Percentile with `Back | Percentile | Other Dice`; VtM Dice opens directly without a Dice submenu;
 - an opened linked character sheet uses Back to the character list and the character name;
 - the character list, VtM Dice, and Notes retain the root tools with an additional Back action to Journal.
 
-These controls occupy one stable tool row. Players browse authorized images on the separate Campaign Gallery page; the in-room Gallery browsing control is disabled for Players. GM image presentation reaches LiveKit-connected participants under the existing presentation rules. General Handouts, structured NPCs, Sessions/Chronicle, and other placeholder labels are not active roadmap commitments.
+These controls occupy one stable tool row. Players see only authorized thumbnails and names by category. Selecting an image opens a private lightbox with the original. No folders or GM actions appear. GM image presentation reaches LiveKit-connected participants under the existing presentation rules. General Handouts, structured NPCs, Sessions/Chronicle, and other placeholder labels are not active roadmap commitments.
 
 Gallery organization reuses a root/folder breadcrumb and shared
 folder/name/Move forms in both GM surfaces. Folder management stays in Display;
@@ -183,7 +183,7 @@ Phase 5 performs site-wide technical accessibility refinement; Phase 9 retains t
 
 ## Phase 5 and Phase 6 boundary
 
-Phase 5A focuses on the existing Campaign/Game Room experience; Phase 5B focuses on remaining site-wide primitives, technical consistency, responsive behavior, states, navigation and accessibility. Neither adds product features. Deferred real-session Computer Audio/Diagnostics acceptance does not block Phase 5A planning.
+Phase 5A focuses on the existing Campaign/Game Room experience; Phase 5B focuses on remaining site-wide primitives, technical consistency, responsive behavior, states, navigation and accessibility. Neither adds product features. The Product Owner has accepted both add-ons.
 
 Phase 6 may define and apply:
 

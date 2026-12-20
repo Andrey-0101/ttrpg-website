@@ -84,7 +84,7 @@ The shared catalogue tracks capability availability independently. A system rout
 
 Phase 8 hubs organize existing information and tools. They do not introduce new mechanics or campaign capabilities. Long-form hub content should use reviewed Markdown/MDX or another suitable content model.
 
-GM Computer Audio Sharing and Developer Diagnostics are deployed pre-Phase-5 add-ons, not new roadmap phases. Their real-session multi-user acceptance is deferred and does not block Phase 5A planning. The protected Developer wrench is not a new product navigation area.
+GM Computer Audio Sharing and Developer Diagnostics are deployed pre-Phase-5 add-ons, not new roadmap phases. The Product Owner has accepted both add-ons. The protected Developer wrench is not a new product navigation area.
 
 ## UI and visual phases
 

@@ -28,9 +28,9 @@ Current product implementation stage:
 
 Phase 4 is complete. The next planned stage is Phase 5A — Campaign & Game Room UX/UI Refinement (PLANNED / NOT STARTED). No Phase 5 implementation is in progress.
 
-Pre-Phase-5 Add-on — GM Computer Audio Sharing: IMPLEMENTED / DEPLOYED / MANUAL PRODUCTION ACCEPTANCE PENDING. Real multi-user audio isolation/echo acceptance is deferred until an actual gaming session. This does not reopen Phase 4 or block Phase 5A planning; automated verification does not substitute for that acceptance.
+Pre-Phase-5 Add-on — GM Computer Audio Sharing: COMPLETE / DEPLOYED / ACCEPTED. The Product Owner has accepted this add-on.
 
-Separately approved Developer Diagnostics add-on: DEPLOYED / MANUAL MULTI-USER ACCEPTANCE PENDING. PR #73 and PR #74 are merged and deployed; Production migrations, the verified Product Owner role grant, private Storage and five-minute pg_cron/pg_net/Vault/protected POST cleanup are complete. TTL is 12 hours after server completion. One real GM-only recording produced structured data and an inspected ZIP with successful Stop/export and no reported collection errors, not distributed acceptance. Further diagnostics/audio testing is postponed until a gaming session. This is not a Phase 5 milestone and does not block Phase 5A planning. See [Developer diagnostics and release evidence](../architecture/DEVELOPER_DIAGNOSTICS.md).
+Separately approved Developer Diagnostics add-on: COMPLETE / DEPLOYED / ACCEPTED. PR #73 and PR #74 are merged and deployed; Production migrations, the verified Product Owner role grant, private Storage and five-minute pg_cron/pg_net/Vault/protected POST cleanup are complete. TTL is 12 hours after server completion. One real GM-only recording produced structured data and an inspected ZIP with successful Stop/export and no reported collection errors. The Product Owner has accepted both add-ons. This is not a Phase 5 milestone and does not block Phase 5A planning. See [Developer diagnostics and release evidence](../architecture/DEVELOPER_DIAGNOSTICS.md).
 
 Current Production facts:
 
@@ -205,7 +205,7 @@ The system-aware Campaign Dice surface is implemented in the Game Room:
 Personal roll history remains separate and non-authoritative.
 Archive UI, hidden rolls, richer session records, and other visibility modes remain deferred.
 
-The accepted Phase 4D2 navigation used one stable four-position tool row, with Journal as the default Display view and no Journal back arrow. The current Game Room, after Phase 4F2/4G, uses `Journal | Gallery | Dice | Characters | Notes` and still opens without joining LiveKit or starting a Game Session. GM-only in-room Gallery opens directly in Handouts and keeps its internal back arrow; Players browse authorized images on the separate Campaign Gallery page. CoC Dice opens directly in Percentile with the internal `← | Percentile | Other Dice` submenu; VtM Dice opens directly without a submenu. These navigation changes do not alter dice mechanics, Journal persistence, Realtime, Gallery sharing, or LiveKit transport.
+The accepted Phase 4D2 navigation used one stable four-position tool row, with Journal as the default Display view and no Journal back arrow. The current Game Room, after Phase 4F2/4G, uses `Journal | Gallery | Dice | Characters | Notes` and still opens without joining LiveKit or starting a Game Session. The in-room Gallery for both roles opens directly in Handouts and keeps its internal back arrow; since [PR #90](https://github.com/Andrey-0101/ttrpg-website/pull/90), Players can browse their authorized images in either Gallery without folders or GM controls. CoC Dice opens directly in Percentile with the internal `← | Percentile | Other Dice` submenu; VtM Dice opens directly without a submenu. These navigation changes do not alter dice mechanics, Journal persistence, Realtime, Gallery sharing, or LiveKit transport.
 
 Journal and Game Session state propagate through Supabase Realtime, with lightweight polling retained only for fallback reconciliation. Journal entries append at the bottom, older entries remain above, the list auto-scrolls to the newest entry, and the GM Start/End control remains fixed while the event list scrolls.
 
@@ -270,14 +270,14 @@ Phase 4 is complete, deployed, and accepted. The private group can use system-aw
 
 ### Pre-Phase-5 Add-on — GM Computer Audio Sharing
 
-**Status: IMPLEMENTED / DEPLOYED / MANUAL PRODUCTION ACCEPTANCE PENDING**
+**Status: COMPLETE / DEPLOYED / ACCEPTED**
 
 - GM-only, explicit computer/system audio capture into the existing campaign LiveKit room as a separate `ScreenShareAudio` track; microphone and camera remain independent.
 - Initial GM capture scope: Windows 11 with current stable Chrome/Edge. Prefer a desktop application's Window and enable the native audio toggle; Entire screen + system audio remains fallback. Players receive ordinary LiveKit audio; their OS need not be Windows 11.
 - Capture requests `windowAudio: "window"`, `systemAudio: "include"` and `selfBrowserSurface: "exclude"`. The native picker remains authoritative; window/application isolation is intended, not guaranteed by the website. Do not select the Game Room browser window. System capture may include other apps/notifications.
 - Actual video-track `displaySurface` drives validation before video stops: usable Window audio does not require `restrictOwnAudio`; Monitor/system audio must confirm `getSettings().restrictOwnAudio === true` before and after video stop. Browser tabs, unknown/unreadable surfaces and invalid capture fail safely. Stop display video before publication; if audio ends with it, abort. No screen video or hidden continuing capture video.
 - Transient 128/192 kbps target profiles, default 192, stereo intent, DTX/RED disabled, computer-audio speech processing disabled. No new persistence, database changes, provider, mixing/resampling or external integration.
-- Real native capture, selected-app isolation, multi-machine sound/echo safety and fallback acceptance are deferred until an actual gaming session. These results are not claimed complete and do not block Phase 5A planning.
+- The Product Owner confirmed completion of GM Computer Audio Sharing.
 
 ---
 
@@ -342,6 +342,16 @@ Prepare the proven private product for users outside the invited group. This rem
 Existing detailed security and public-readiness references remain useful implementation checklists. Their presence does not mean every listed mechanism or product detail is newly committed before its relevant review.
 
 ---
+
+## Админка сайта
+
+**Deferred / Not started**
+
+The proposed first module is **Новости и рассылки** (News and mailings).
+The owner would prepare, preview and test bilingual messages before choosing
+whether to publish, send or do both. Scope and the cloud dispatch mechanism
+remain open for review in [IDEA-009](IDEAS_BACKLOG.md#idea-009--news-and-mailings).
+The [GitHub Actions workflow](NEWS.md#owner-workflow) is available today.
 
 ## Uncommitted possibilities
 

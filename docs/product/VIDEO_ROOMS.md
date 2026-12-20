@@ -67,6 +67,8 @@ ADR-009 is Accepted only for managed infrastructure and LiveKit in the current c
 
 ## Current presentation and approved later campaign work
 
+An ordinary presentation leaves the Player’s Gallery open. Synchronized Expand temporarily takes precedence. Collapse or Stop returns to the previous view, including the selected image if still available. A presentation never adds the image to a Player’s Gallery.
+
 Phase 4C2 implements GM-controlled presentation of an existing Campaign Gallery image in the shared Game Room Display, including image selection, replacement, stop presentation, synchronized Expand / Collapse, and late join/rejoin behavior. It does not add persistence, screen sharing, annotations, structured maps, drawing tools, or a general document Handouts system.
 
 Gallery folder/name management keeps selection keyed by image ID.
@@ -94,7 +96,7 @@ Recording, transcription, streaming, screen-video sharing, remote moderation, br
 
 ## Pre-Phase-5 Add-on — GM Computer Audio Sharing
 
-**Status: IMPLEMENTED / DEPLOYED / MANUAL PRODUCTION ACCEPTANCE PENDING.** Phase 4 remains CLOSED / DEPLOYED / ACCEPTED; Phase 5A remains PLANNED / NOT STARTED.
+**Status: COMPLETE / DEPLOYED / ACCEPTED.** Phase 4 remains CLOSED / DEPLOYED / ACCEPTED; Phase 5A remains PLANNED / NOT STARTED.
 
 A connected GM explicitly captures computer audio with the browser picker into a separate LiveKit `ScreenShareAudio` publication in the existing campaign room. This is not microphone mixing/replacement, screen-video sharing, a second transport/room, an audio-file library, recording or a new service. It requires no database/schema/migration/RLS/Storage change or persistent setting. Client/server SDKs remain 2.21.0/2.17.0.
 
@@ -106,7 +108,7 @@ Quality is a transient 128/192 kbps target, default 192; it is locked while star
 
 The header control has localized idle/starting/sharing/stopping feedback and nonfatal cancellation, unsupported capture/surface, unsafe system audio, source-neutral no-audio, video-stop-ended-audio and publication errors. It adds no separate mode selector; the native picker decides the source. Remote GM audio uses a second audio element and existing Enable sound behavior; the local GM hears no duplicate local playback. Stop/native audio end/Leave/disposal/terminal disconnect clean owned capture, including late completions. Ordinary reconnect retains capture through SDK republishing without prompting or duplicate publication. Directory-authorized mapping preserves the accepted dynamic-membership behavior; a late Player subscribes to the current audio without GM restart. Mic, camera and Gallery image presentation remain independent.
 
-Full real-world multi-user audio acceptance is deferred until an actual gaming session and does not block Phase 5A planning. Echo safety, application isolation and multi-machine acceptance are not claimed complete. Automated mocked-capture/adapter/controller/token/UI tests do not prove native Windows capture, application isolation or echo safety. Manual Production acceptance must cover Chrome and Edge, GM + real Player, Window + audio toggle, selected desktop sound audible while another application's sound is not, Entire screen fallback, independent microphone, no delayed own-voice echo, no screen video, both qualities, site/native Stop, late join and reconnect without a picker.
+The Product Owner has accepted GM Computer Audio Sharing. The original verification checklist covered the following scenarios, without individual results recorded here for each configuration: Chrome and Edge, GM + real Player, Window + audio toggle, selected desktop sound audible while another application's sound is not, Entire screen fallback, independent microphone, no delayed own-voice echo, no screen video, both qualities, site/native Stop, late join and reconnect without a picker.
 
 While the GM's computer audio is available, each Player can adjust Music volume
 with a vertical slider to the right of the GM tile. When the gap is too narrow,
@@ -118,7 +120,7 @@ its own audio track.
 
 ## Deployed technical diagnostics boundary
 
-Developer Diagnostics (merged/deployed PR #73/#74) observes public read-only LiveKit connection statistics without media recording, new media grants or another room. Game Session does not control collection. One real GM-only recording and ZIP export succeeded; multi-user acceptance remains pending and is postponed until real play. The single-GM camera had no subscribers, so lack of outgoing video traffic alone is not evidence of a defect. See [diagnostics release/acceptance evidence](../architecture/DEVELOPER_DIAGNOSTICS.md).
+Developer Diagnostics (merged/deployed PR #73/#74) observes public read-only LiveKit connection statistics without media recording, new media grants or another room. Game Session does not control collection. One real GM-only recording and ZIP export succeeded. The single-GM camera had no subscribers, so lack of outgoing video traffic alone is not evidence of a defect. See [diagnostics release/acceptance evidence](../architecture/DEVELOPER_DIAGNOSTICS.md).
 
 ## Standalone Video Rooms backlog boundary
 

@@ -21,7 +21,7 @@ PR #52 delivered Phase 4D2, PR #53 refined its acceptance UX, and PR #54 deliver
 
 ## Deployed add-on: Developer diagnostics
 
-Developer Diagnostics is DEPLOYED / MANUAL MULTI-USER ACCEPTANCE PENDING. PR #73 and null-handling fix PR #74 are merged/deployed; the verified Product Owner has the protected global role. The new role does not change campaign GM/Player authority, Game Sessions, Notes privacy or LiveKit permissions/lifecycle. The root-layout coordinator, public read-only LiveKit stats adapter, private bounded chunk registry/Storage and browser ZIP Worker follow the [diagnostics contract](DEVELOPER_DIAGNOSTICS.md). Canonical fallback TTL is 12 hours after server completion; deployed autonomous cleanup is pg_cron → pg_net → Vault credential lookup → protected Next.js POST every five minutes. Production schema, private bucket and server-only configuration are complete. One real GM-only run successfully exported an inspected ZIP, not distributed acceptance. Further diagnostics/audio acceptance is deferred to real play and does not block Phase 5A planning. Phase 5A and 5B are PLANNED / NOT STARTED.
+Developer Diagnostics is COMPLETE / DEPLOYED / ACCEPTED. PR #73 and null-handling fix PR #74 are merged/deployed; the verified Product Owner has the protected global role. The new role does not change campaign GM/Player authority, Game Sessions, Notes privacy or LiveKit permissions/lifecycle. The root-layout coordinator, public read-only LiveKit stats adapter, private bounded chunk registry/Storage and browser ZIP Worker follow the [diagnostics contract](DEVELOPER_DIAGNOSTICS.md). Canonical fallback TTL is 12 hours after server completion; deployed autonomous cleanup is pg_cron → pg_net → Vault credential lookup → protected Next.js POST every five minutes. Production schema, private bucket and server-only configuration are complete. One real GM-only run successfully exported an inspected ZIP. The Product Owner has accepted both add-ons. Phase 5A and 5B are PLANNED / NOT STARTED.
 
 ## Architectural goals
 
@@ -123,16 +123,24 @@ Current user-facing route families:
 /[locale]/games/vampire-the-masquerade
 /[locale]/games/vampire-the-masquerade/tools/dice
 /[locale]/login
+/[locale]/news
+/[locale]/news/unsubscribe
 /[locale]/profile
 /[locale]/profile/edit
 /[locale]/register
 ```
 
-Technical route:
+Technical routes for authentication and news:
 
 ```text
 /auth/confirm
+/api/news/operations
 ```
+
+The [owner workflow](../product/NEWS.md#owner-workflow) calls the news endpoint
+with a short-lived GitHub Actions OIDC token. The site verifies the workflow,
+owner and branch before using the server-side Supabase client for queue and
+publication operations. Gmail delivery runs on the GitHub runner.
 
 The confirmation callback remains outside locale-prefixed routes. The intended locale and return destination are carried explicitly by the authentication flow.
 
@@ -362,11 +370,11 @@ Standalone authorization adapter (not implemented; no active roadmap phase)
 
 The current campaign Game Room is implemented at `/{locale}/campaigns/{campaignId}/game-room` for one GM plus up to six Players. Image presentation, system-aware dice, linked characters, and notes must reuse campaign authorization and must not establish competing access models. A future standalone video idea would remain independent, but no schema, route, provider, or delivery phase is approved.
 
-LiveKit owns video/audio and Gallery image-presentation transport only. It does not control Game Room access, Game Session lifecycle, Journal, Campaign Dice, or Personal Notes. Join, Leave, camera, microphone, refresh, and disconnect therefore cannot start or end a Game Session. Browsing Gallery requires no LiveKit connection; Share/Presentation requires the GM to be connected and reaches only LiveKit-connected participants.
+LiveKit owns video/audio and Gallery image-presentation transport only. It does not control Game Room access, Game Session lifecycle, Journal, Campaign Dice, or Personal Notes. Join, Leave, camera, microphone, refresh, and disconnect therefore cannot start or end a Game Session. Both roles can browse without LiveKit. The player view requests only image ID, display name and category under campaign_images RLS when opened, on focus and every 30 seconds while visible. Thumbnail and original requests use the existing authorized image endpoint. No folder or recipient data is requested. Share/Presentation requires the GM to be connected and reaches only LiveKit-connected participants.
 
 #### Pre-Phase-5 Add-on — GM Computer Audio Sharing
 
-Status: IMPLEMENTED / DEPLOYED / MANUAL PRODUCTION ACCEPTANCE PENDING. Real multi-user audio isolation/echo acceptance is postponed until a gaming session and does not block Phase 5A planning. Phase 4 remains CLOSED / DEPLOYED / ACCEPTED; Phase 5A remains PLANNED / NOT STARTED.
+Status: COMPLETE / DEPLOYED / ACCEPTED. The Product Owner has accepted both add-ons. Phase 4 remains CLOSED / DEPLOYED / ACCEPTED; Phase 5A remains PLANNED / NOT STARTED.
 
 Native `getDisplayMedia` capture is invoked synchronously from the GM Start action. Windows 11/current Chrome or Edge is the initial supported workflow: prefer desktop Window/application audio; Entire screen/system audio remains fallback. The request retains `video: true` and music-oriented audio constraints, adding `windowAudio: "window"` and `selfBrowserSurface: "exclude"` alongside `systemAudio: "include"`. Native source/audio consent is authoritative; these hints do not guarantee application isolation. No site mode selector or programmatic Spotify selection is introduced.
 
@@ -376,7 +384,7 @@ Before stopping display video, read its actual `getSettings().displaySurface` fr
 
 The source follows adapter → raw snapshot → directory-authorized controller mapping → room snapshot → UI alongside camera/microphone. Only the mapped GM can expose computer audio. Remote playback has its own second audio element with the existing attach/detach and `Room.startAudio` unlock path; local GM capture is not played back. Session-owned generation guards discard late picker/publication completions. Stop is idempotent; capture tracks/listeners are released on native audio end, Leave, terminal disconnect and disposal. Ordinary reconnect leaves the original user-provided track to LiveKit's existing republish lifecycle, with no duplicate capture/publication or new credentials. Membership refresh does not remount/reconnect the room; late Players use normal auto-subscription.
 
-Computer audio is independent of camera/mic toggles and Gallery image show/expand/collapse/stop. Quality is transient local state only. No endpoint, database/schema/migration/generated types/RLS/Storage change, new provider/service, external integration or persistent audio setting is added. Real native capture, selected-app isolation and own-voice echo safety still require manual multi-machine Production acceptance.
+Computer audio is independent of camera/mic toggles and Gallery image show/expand/collapse/stop. Quality is transient local state only. No endpoint, database/schema/migration/generated types/RLS/Storage change, new provider/service, external integration or persistent audio setting is added. The Product Owner has accepted GM Computer Audio Sharing.
 
 ### Campaign-content domain
 
