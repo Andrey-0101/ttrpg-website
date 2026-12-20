@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { gmailAccessToken } from "./gmail-oauth.mjs";
 import { setTimeout as wait } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
-import { createClient } from "@supabase/supabase-js";
+
 
 const launch = {
   ru: {
@@ -101,6 +101,7 @@ export async function drain(batch, rpc, send, sleep = wait) {
 async function main() {
   const [action, arg, confirmation] = process.argv.slice(2);
   const env = process.env;
+  const { createClient } = await import("@supabase/supabase-js");
   const admin = createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SECRET_KEY, {
     auth: { persistSession: false, autoRefreshToken: false },
   });

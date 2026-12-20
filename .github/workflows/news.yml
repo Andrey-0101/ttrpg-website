@@ -1,0 +1,50 @@
+name: TTRPG News
+run-name: TTRPG News · ${{ inputs.operation }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: 'Check access, save text, publish and send, resume delivery or read counts'
+        type: choice
+        options: [check, draft, publish, resume, report]
+        default: check
+        required: true
+      post_id:
+        description: 'Stable post UUID (omit for check)'
+        type: string
+      content:
+        description: 'Draft/publish only. JSON with title_ru, body_ru, title_en, body_en. No private data.'
+        type: string
+      confirm:
+        description: 'Authorize publishing or resuming real email delivery'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: production-news
+  cancel-in-progress: false
+
+jobs:
+  news:
+    if: github.repository == 'Andrey-0101/ttrpg-website' && github.ref == 'refs/heads/main' && github.actor_id == '206177337' && github.triggering_actor == github.repository_owner
+    environment: news
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version: 24.18.0
+      - name: Run owner command
+        env:
+          NEWS_CLIENT_ID: ${{ secrets.NEWS_CLIENT_ID }}
+          NEWS_CLIENT_SECRET: ${{ secrets.NEWS_CLIENT_SECRET }}
+          NEWS_REFRESH_TOKEN: ${{ secrets.NEWS_REFRESH_TOKEN }}
+        run: node scripts/news-actions.mjs

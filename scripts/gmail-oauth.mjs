@@ -21,7 +21,12 @@ async function exchange(fields) {
 }
 
 export async function gmailAccessToken() {
-  const saved = JSON.parse(await readFile(credentials, "utf8"));
+  const saved = process.env.GITHUB_ACTIONS === "true" ? {
+    client_id: process.env.NEWS_CLIENT_ID,
+    client_secret: process.env.NEWS_CLIENT_SECRET,
+    refresh_token: process.env.NEWS_REFRESH_TOKEN,
+  } : JSON.parse(await readFile(credentials, "utf8"));
+  if (!saved.client_id || !saved.client_secret || !saved.refresh_token) throw new Error("Missing Gmail credentials");
   const result = await exchange({ ...saved, grant_type: "refresh_token" });
   return result.access_token;
 }
