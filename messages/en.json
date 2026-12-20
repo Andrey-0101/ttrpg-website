@@ -595,7 +595,7 @@
       "unavailable": "Unavailable"
     },
     "overview": {
-      "description": "Open the campaign's virtual tabletop for video, camera and microphone controls, and Gallery images available to you.",
+      "description": "Open the campaign's virtual tabletop, adjust your camera and microphone, and browse images available to you in the {roleGenitive} Gallery.",
       "open": "Open Game Room",
       "completedHelp": "Completed campaigns keep their history, but the Game Room cannot be opened for an active video session."
     },
