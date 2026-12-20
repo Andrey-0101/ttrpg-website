@@ -1,0 +1,106 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { PGlite } from "@electric-sql/pglite";
+import { deliver, drain, message } from "../scripts/news.mjs";
+
+const read = (path) => readFileSync(path, "utf8");
+const id = (n) => "a1000000-0000-4000-8000-" + String(n).padStart(12, "0");
+
+test("News is first, localized and registration defaults off", () => {
+  assert.match(read("components/site-header.tsx"), /<nav[^>]*>\s*<Link href="\/news"/);
+  assert.match(read("app/[locale]/register/page.tsx"), /subscribe, setSubscribe\] = useState\(false\)/);
+  assert.match(read("app/[locale]/account/page.tsx"), /login\?next=\/account/);
+  for (const locale of ["ru", "en"]) {
+    const copy = JSON.parse(read("messages/" + locale + ".json"));
+    assert.equal(copy.News.empty, locale === "ru" ? "Отсутствие плохих новостей уже хорошие новости" : "No bad news is already good news.");
+    const mail = message({ locale, token: id(9) }, "test");
+    assert.ok(mail.html.includes("/" + locale + "/news/unsubscribe#" + id(9)));
+    assert.ok(mail.html.includes("/" + locale + "/account"));
+    assert.ok(mail.html.includes(copy.News.unsubscribe));
+  }
+});
+
+test("private publication, registration, consent, retry and one-time launch", async (t) => {
+  const db = new PGlite();
+  t.after(() => db.close());
+  await db.exec(`
+    create role anon; create role authenticated; create role service_role bypassrls;
+    create schema auth;
+    create table auth.users(id uuid primary key, email text, email_confirmed_at timestamptz, deleted_at timestamptz,
+      raw_user_meta_data jsonb, created_at timestamptz default now());
+  `);
+  await db.exec(read("supabase/migrations/20261220042135_project_news.sql"));
+  async function call(name, ...values) {
+    const args = values.map((_, i) => "$" + (i + 1)).join(",");
+    return (await db.query("select public.news_" + name + "(" + args + ") as result", values)).rows[0]?.result;
+  }
+  const content = { title_ru: "Заголовок", title_en: "Title", body_ru: "Полный текст", body_en: "First\n<last>" };
+  for (const n of [1,2,3,4,5,6,7]) {
+    const meta = n === 4 || n === 5 ? { project_news: n === 4, news_locale: "en" } : {};
+    await db.query(`insert into auth.users(id,email,email_confirmed_at,created_at,raw_user_meta_data)
+      values($1,$2,$3,$4,$5)`, [id(n), n + "@example.invalid", [4,7].includes(n) ? null : new Date(),
+      new Date(n < 4 || n === 7 ? "2020-01-01" : "2022-01-01"), JSON.stringify(meta)]);
+  }
+  await db.exec("insert into project_news.launch(cutoff) values ('2021-01-01')");
+  for (const role of ["anon", "authenticated"]) {
+    await db.exec("set role " + role);
+    await assert.rejects(call("publish", id(11), content, true), { code: "42501" });
+    await assert.rejects(call("preference", id(1), true, "en"), { code: "42501" });
+    await assert.rejects(call("launch", 1), { code: "42501" });
+    await assert.rejects(db.query("select * from project_news.preferences"), { code: "42501" });
+  }
+  await db.exec("set role service_role");
+  assert.equal(await call("preference", id(4)), true);
+  assert.equal(await call("preference", id(5)), false);
+  assert.equal((await db.query("select * from public.news_feed()")).rows.length, 0);
+  await call("publish", id(11), content, false);
+  assert.equal((await db.query("select * from public.news_feed()")).rows.length, 0);
+  await call("publish", id(11), content, true);
+  assert.equal((await call("report", id(11))).total, 0);
+  await db.exec("reset role");
+  await db.query("update auth.users set email_confirmed_at=now() where id=$1", [id(4)]);
+  await db.exec("set role service_role");
+  await call("publish", id(12), content, true);
+  await call("publish", id(12), content, true);
+  await call("publish", id(12), { ...content, body_en: "edited" }, true);
+  assert.equal((await call("report", id(12))).total, 1);
+  const keys = [];
+  const send = (job) => deliver(job, { from: "test", key: "synthetic" }, async (_, init) => {
+    const email = JSON.parse(init.body);
+    assert.equal(email.to.length, 1);
+    assert.equal(email.subject, "Title");
+    assert.ok(email.text.includes(content.body_en));
+    assert.ok(email.html.includes("&lt;last&gt;"));
+    keys.push(init.headers["Idempotency-Key"]);
+    return keys.length === 1 ? new Response(null, { status: 503 }) : Response.json({ id: "ok" });
+  });
+  const rpc = (name, args) => call(name.slice(5), ...Object.values(args));
+  const sleep = () => db.exec("update project_news.deliveries set available_at=now()");
+  const report = await drain(id(12), rpc, send, sleep);
+  assert.equal(report.accepted, 1);
+  assert.equal(keys.length, 2);
+  assert.equal(keys[0], keys[1]);
+  await call("preference", id(2), false, "ru");
+  await call("preference", id(3), true, "en");
+  assert.equal(await call("launch_count"), 1);
+  await assert.rejects(call("launch", 2));
+  await call("launch", 1);
+  const job = await call("claim", "launch");
+  assert.equal(job.email, "1@example.invalid");
+  assert.equal(await call("claim", "launch"), null);
+  await call("unsubscribe", job.token);
+  await call("unsubscribe", job.token);
+  await call("launch", 1);
+  assert.equal((await call("report", "launch")).skipped, 1);
+  assert.equal(await call("preference", id(1)), false);
+  assert.equal(await call("preference", id(2)), false);
+  assert.equal(await call("preference", id(3)), true);
+  assert.equal(await call("preference", id(6)), false);
+  await call("preference", id(1), true, "en");
+  await call("unsubscribe", job.token);
+  assert.equal(await call("preference", id(1)), true);
+  await call("publish", id(13), content, true);
+  await call("preference", id(1), false, "en");
+  assert.equal((await call("report", id(13))).skipped, 1);
+});

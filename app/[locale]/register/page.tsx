@@ -20,6 +20,8 @@ export default function RegisterPage() {
   const authErrors = useTranslations("AuthErrors");
   const locale = useLocale() as Locale;
 
+  const news = useTranslations("News");
+  const [subscribe, setSubscribe] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
@@ -94,6 +96,7 @@ export default function RegisterPage() {
           email,
           password,
           options: {
+            data: { project_news: subscribe, news_locale: locale },
             emailRedirectTo: emailRedirectUrl.toString(),
           },
         });
@@ -206,6 +209,12 @@ export default function RegisterPage() {
             minLength={6}
             required
           />
+        </label>
+
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={subscribe} disabled={loading}
+            onChange={(event) => setSubscribe(event.target.checked)} />
+          {news("register")}
         </label>
 
         <button

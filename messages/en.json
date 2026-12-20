@@ -15,7 +15,19 @@
     "unknownEmail": "Not available",
     "moreSettingsLater": "Password, language, privacy and notification settings will be added here later."
   },
+  "News": {
+    "empty": "No bad news is already good news.",
+    "register": "Subscribe to project news?",
+    "subscribe": "Subscribe to news",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "error": "Something went wrong. Please try again.",
+    "unsubscribeTitle": "Unsubscribe from project news?",
+    "unsubscribe": "Unsubscribe",
+    "done": "You have unsubscribed."
+  },
   "Navigation": {
+    "news": "News",
     "games": "Games",
     "profile": "Profile",
     "dashboard": "Dashboard",

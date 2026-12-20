@@ -15,6 +15,7 @@ export default async function SiteHeader() {
         </Link>
 
         <nav className="flex flex-1 flex-wrap items-center gap-5">
+          <Link href="/news">{navigation("news")}</Link>
           <Link href="/games">{navigation("games")}</Link>
 
           <Link href="/dashboard">{navigation("dashboard")}</Link>
